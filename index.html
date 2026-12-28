@@ -61,6 +61,15 @@
   </script>
 
   <link rel="stylesheet" href="styles.css">
+  <!-- Vercel Web Analytics: se quitan parámetros y hash de la URL antes de enviar -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', function (event) {
+      var url = new URL(event.url);
+      return Object.assign({}, event, { url: url.origin + url.pathname });
+    });
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex overflow-hidden">
