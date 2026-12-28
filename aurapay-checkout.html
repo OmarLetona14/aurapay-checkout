@@ -20,7 +20,7 @@
   <meta property="og:image" content="logo_cafe_don_arturo.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-
+  F
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EthosPay · Enlace de Pago Oficial">
@@ -2093,7 +2093,9 @@
 
     /* Móvil pequeño: campos en una sola columna, tipografía compacta */
     @media (max-width:420px) {
-      .mob-seller-sub { display: none; }
+      .mob-seller-sub {
+        display: none;
+      }
 
       .grid2,
       .grid3 {
@@ -3926,8 +3928,10 @@
     <!-- Utilidades superiores Desktop: Idioma y Modo Oscuro -->
     <div class="checkout-desktop-actions">
       <div class="util-toggles">
-        <button aria-label="Cambiar idioma / Switch language" class="lang-toggle" onclick="toggleLang()" type="button">EN</button>
-        <button aria-label="Cambiar entre modo claro y oscuro" class="theme-toggle" onclick="toggleTheme()" type="button"></button>
+        <button aria-label="Cambiar idioma / Switch language" class="lang-toggle" onclick="toggleLang()"
+          type="button">EN</button>
+        <button aria-label="Cambiar entre modo claro y oscuro" class="theme-toggle" onclick="toggleTheme()"
+          type="button"></button>
       </div>
     </div>
 
@@ -3949,10 +3953,12 @@
           <span class="seller-sub mob-seller-sub" id="mob-merchant-sub">Tostaduría de especialidad y café gourmet</span>
         </div>
       </div>
-            <div class="mob-header-actions">
+      <div class="mob-header-actions">
         <div class="util-toggles">
-          <button aria-label="Cambiar idioma / Switch language" class="lang-toggle" onclick="toggleLang()" type="button">EN</button>
-          <button aria-label="Cambiar entre modo claro y oscuro" class="theme-toggle" onclick="toggleTheme()" type="button"></button>
+          <button aria-label="Cambiar idioma / Switch language" class="lang-toggle" onclick="toggleLang()"
+            type="button">EN</button>
+          <button aria-label="Cambiar entre modo claro y oscuro" class="theme-toggle" onclick="toggleTheme()"
+            type="button"></button>
         </div>
       </div>
     </header>
@@ -4108,7 +4114,7 @@
           style="display: inline-block; background-color: var(--amber-100); color: var(--amber-500); font-size: 9.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">Beneficio
           de pago en efectivo aplicado</span>
       </div>
-            <div class="ethospay-footer"
+      <div class="ethospay-footer"
         style="display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0 4px;font-size:11px;color:var(--ink-400);">
         <div style="display:flex;align-items:center;gap:6px;">
           <span>Procesado por</span>
@@ -4457,7 +4463,8 @@
                       pago con un clic pedirá un código de verificación por SMS (OTP).</span>
                     <div class="cof-consent" hidden="" id="cof-consent">
                       <p>Al guardar tu tarjeta autorizas a <b>Cumbre Café</b> a almacenarla de forma segura (tokenizada
-                        por la pasarela) para procesar los pagos que inicies en el futuro. No se hará ningún cargo sin tu
+                        por la pasarela) para procesar los pagos que inicies en el futuro. No se hará ningún cargo sin
+                        tu
                         autorización y podrás eliminarla cuando quieras. Consulta los <a href="#"
                           onclick="showInfo('terms');return false;">Términos y Condiciones</a> y la <a href="#"
                           onclick="showInfo('privacy');return false;">Política de privacidad</a>.</p>
@@ -4935,7 +4942,8 @@
                     </div>
                     <div class="bank-box">
                       <div class="t">Cómo pagar</div>
-                      <div class="s">Acude a cualquier agencia o punto autorizado (Agentes Bi y Cajas Bi), indica que pagarás un convenio con código de servicio, muestra
+                      <div class="s">Acude a cualquier agencia o punto autorizado (Agentes Bi y Cajas Bi), indica que
+                        pagarás un convenio con código de servicio, muestra
                         este número y entrega el efectivo exacto.</div>
                     </div>
                     <button class="btn-outline" onclick="copyAgentCode(this)" type="button">Copiar código</button>
@@ -5010,7 +5018,8 @@
           </div>
           <div class="row" id="approved-products-row">
             <span>Concepto / Ítems</span>
-            <span id="approved-products-val" class="receipt-products-summary">Café de Especialidad Huehuetenango · 340g</span>
+            <span id="approved-products-val" class="receipt-products-summary">Café de Especialidad Huehuetenango ·
+              340g</span>
           </div>
           <div class="row" id="approved-shipping-row" style="display:none;">
             <span>Dirección de entrega</span>
@@ -5031,7 +5040,8 @@
         </div>
 
         <div class="result-actions" style="margin-top: 18px;">
-          <button class="pay-btn" onclick="hideResults()" type="button" style="width: 100%; font-size: 15px; font-weight: 700; padding: 13px 20px; border-radius: 10px;">
+          <button class="pay-btn" onclick="hideResults()" type="button"
+            style="width: 100%; font-size: 15px; font-weight: 700; padding: 13px 20px; border-radius: 10px;">
             <span>Listo, finalizar</span>
           </button>
         </div>
