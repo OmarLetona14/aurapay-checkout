@@ -25,7 +25,7 @@ const ENV = { VERCEL_ANALYTICS_TOKEN: TOKEN, VERCEL_PROJECT_ID: 'prj_prueba' };
 const ok = (url) => {
   const since = url.searchParams.get('since');
   const semana = Date.parse(url.searchParams.get('until')) - Date.parse(since) > 2 * 864e5;
-  return Response.json({ version: 1, query: { since }, data: semana ? { pageviews: 90, visitors: 40 } : { pageviews: 12, visitors: 7 } });
+  return Response.json({ version: 1, query: { since }, data: [{ environment: 'production', ...(semana ? { pageviews: 90, visitors: 40 } : { pageviews: 12, visitors: 7 }) }] });
 };
 
 test('caso correcto: forma, fechas, autorización y caché', async (t) => {
@@ -40,6 +40,8 @@ test('caso correcto: forma, fechas, autorización y caché', async (t) => {
     actualizado: '2026-12-28T19:09:00.000Z',
   });
   assert.deepEqual(llamadas.map((l) => l.url.searchParams.get('since')), ['2026-12-28T06:00:00.000Z', '2026-12-22T06:00:00.000Z']);
+  assert.equal(llamadas[0].url.pathname, '/v1/query/web-analytics/visits/aggregate');
+  assert.equal(llamadas[0].url.searchParams.get('by'), 'environment');
   assert.equal(llamadas[0].init.headers.Authorization, `Bearer ${TOKEN}`);
   assert.equal(llamadas[0].url.searchParams.has('teamId'), false);
   assert.equal(logs.length, 0);
@@ -61,7 +63,7 @@ test('medianoche de Guatemala: 05:59Z es ayer y 06:00Z es hoy', async (t) => {
 });
 
 test('envía teamId si existe y conserva los ceros reales', async (t) => {
-  const { GET, llamadas } = await preparar(t, { env: { ...ENV, VERCEL_TEAM_ID: 'team_prueba' }, api: () => Response.json({ data: { pageviews: 0, visitors: 0 }, query: {} }) });
+  const { GET, llamadas } = await preparar(t, { env: { ...ENV, VERCEL_TEAM_ID: 'team_prueba' }, api: (u) => Response.json({ data: [], query: { since: u.searchParams.get('since') } }) });
   assert.deepEqual((await (await GET()).json()).hoy, { visitantes: 0, vistas: 0 });
   assert.equal(llamadas[0].url.searchParams.get('teamId'), 'team_prueba');
 });
@@ -85,7 +87,8 @@ const fallas = {
   'HTTP 503': () => new Response('x', { status: 503 }),
   'red caída': () => { throw new TypeError('fetch failed'); },
   'JSON inválido': () => new Response('<html>'),
-  'formato inesperado': () => Response.json({ data: { pageviews: null } }),
+  'formato inesperado': (u) => Response.json({ data: [{ pageviews: null }], query: { since: u.searchParams.get('since') } }),
+  'inicio redondeado al día UTC': (u) => Response.json({ data: [{ pageviews: 5, visitors: 5 }], query: { since: u.searchParams.get('since').slice(0, 10) + 'T00:00:00.000Z' } }),
 };
 for (const [nombre, api] of Object.entries(fallas)) {
   test(`error de Vercel (${nombre}): 200 con null, sin filtrar datos`, async (t) => {
