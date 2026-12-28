@@ -1,9 +1,9 @@
 // GET /api/visitas: totales públicos de visitas para el widget de iPhone.
 // Solo expone conteos agregados. No recibe la petición a propósito: ningún
 // parámetro del usuario puede cambiar la consulta.
-// Docs: https://vercel.com/docs/rest-api/web-analytics/counts-page-views
+// Docs: https://vercel.com/docs/rest-api/web-analytics/aggregates-page-views
 
-const API_URL = 'https://api.vercel.com/v1/query/web-analytics/visits/count';
+const API_URL = 'https://api.vercel.com/v1/query/web-analytics/visits/aggregate';
 const CACHE_MS = 5 * 60 * 1000;
 const TIMEOUT_MS = 8000;
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -34,6 +34,10 @@ async function contar(nombre, desde, hasta, { token, projectId, teamId }) {
       projectId,
       since,
       until: new Date(hasta).toISOString(),
+      // visits/count redondea las fechas al día UTC y deja fuera el día en curso;
+      // visits/aggregate respeta la hora. Por defecto solo incluye producción, así
+      // que "environment" da una sola fila con los visitantes sin duplicar.
+      by: 'environment',
     });
     if (teamId) params.set('teamId', teamId);
 
@@ -44,14 +48,19 @@ async function contar(nombre, desde, hasta, { token, projectId, teamId }) {
     if (!res.ok) throw new ErrorVisitas(`Vercel respondió HTTP ${res.status}`);
 
     const { data, query } = await res.json();
-    if (!esConteo(data?.pageviews) || !esConteo(data?.visitors)) {
+    // Si Vercel usó otro inicio, el total no corresponde al periodo: mejor null.
+    if (Date.parse(query?.since) !== desde) {
+      throw new ErrorVisitas(`se pidió since=${since} y Vercel usó ${query?.since}`);
+    }
+    if (!Array.isArray(data) || data.length > 1) {
       throw new ErrorVisitas('formato de respuesta inesperado');
     }
-    // Vercel puede ajustar "since" a su granularidad; se avisa si lo hizo.
-    if (query?.since && Date.parse(query.since) !== desde) {
-      console.warn(`[visitas] ${nombre}: se pidió since=${since} y Vercel usó ${query.since}`);
+    // Sin filas significa que no hubo visitas en el periodo: es un cero real.
+    const { visitors, pageviews } = data[0] ?? { visitors: 0, pageviews: 0 };
+    if (!esConteo(visitors) || !esConteo(pageviews)) {
+      throw new ErrorVisitas('formato de respuesta inesperado');
     }
-    return { visitantes: data.visitors, vistas: data.pageviews };
+    return { visitantes: visitors, vistas: pageviews };
   } catch (error) {
     // Los mensajes ajenos no se registran: el de un encabezado inválido incluye el token.
     const motivo = error instanceof ErrorVisitas ? error.message : error?.cause?.code ?? error?.name;
