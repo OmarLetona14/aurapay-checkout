@@ -3316,6 +3316,17 @@
     // Global variable to store active success checkout URL
     window.activeSuccessUrl = '';
 
+    function buildCheckoutUrl(page, params) {
+      const url = new URL(page, window.location.href);
+      if (params instanceof URLSearchParams) {
+        url.search = params.toString();
+      } else if (typeof params === 'string' && params.length > 0) {
+        url.search = params;
+      }
+      return url.href;
+    }
+    window.buildCheckoutUrl = buildCheckoutUrl;
+
     function copyGeneratedLink(btn) {
       const input = document.getElementById('generated-link-input');
       if (!input) return;
@@ -3614,7 +3625,7 @@
         queryParams.set('products', JSON.stringify(lightweightProducts));
       }
 
-      const fullUrl = `ethospay-checkout.html?${queryParams.toString()}`;
+      const fullUrl = buildCheckoutUrl('ethospay-checkout.html', queryParams);
       
       document.getElementById('generated-link-input').value = fullUrl;
       window.activeSuccessUrl = fullUrl;
@@ -5765,7 +5776,6 @@
     function getCheckoutUrlForTx(txOrId) {
       if (!txOrId) return window.location.href;
       const tx = (typeof txOrId === 'object' && txOrId) ? txOrId : (transactions.find(t => t.transaction_id === txOrId) || { transaction_id: txOrId });
-      const baseUrl = window.location.href.split('index.html')[0];
       const params = new URLSearchParams();
       params.set('id', tx.transaction_id || '');
       if (tx.amount) params.set('amount', tx.amount);
@@ -5773,7 +5783,7 @@
       if (tx.product && tx.product.title) params.set('concept', tx.product.title);
       if (tx.merchant && tx.merchant.name) params.set('merchant', tx.merchant.name);
       if (tx.phone) params.set('phone', tx.phone);
-      return `${baseUrl}ethospay-checkout.html?${params.toString()}`;
+      return buildCheckoutUrl('ethospay-checkout.html', params);
     }
     window.getCheckoutUrlForTx = getCheckoutUrlForTx;
 
@@ -5964,7 +5974,11 @@
     }
 
     function openBusinessQrModal() {
-      const baseUrl = window.location.href.split('index.html')[0] + 'aurapay-checkout.html?open_amount=1&merchant=' + encodeURIComponent('Café Don Arturo, S.A.');
+      const businessParams = new URLSearchParams({
+        open_amount: '1',
+        merchant: 'Café Don Arturo, S.A.'
+      });
+      const baseUrl = buildCheckoutUrl('aurapay-checkout.html', businessParams);
       currentQrUrl = baseUrl;
       
       const title = document.getElementById('qr-modal-title');
@@ -6165,7 +6179,7 @@
         img: imgPreset,
         methods: methodsStr
       });
-      window.open(`ethospay-checkout.html?${params.toString()}`, '_blank');
+      window.open(buildCheckoutUrl('ethospay-checkout.html', params), '_blank');
     }
 
     // ================= THEME TOGGLE (LIGHT / DARK) =================
